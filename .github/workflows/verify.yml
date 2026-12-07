@@ -21,11 +21,23 @@ on:
       google-chat-webhook-url:
         description: 'Google Chat Webhook URL'
         required: true
+      maven-central-mirror-password:
+        required: false
+        description: 'Password for authentication with the Maven Central mirror'
+      maven-central-mirror-username:
+        description: 'Username for authentication with the Maven Central mirror'
+        required: false
       opensource-repository-password:
         description: 'Password for authentication with the open-source repository'
         required: false
       opensource-repository-username:
         description: 'Username for authentication with the open-source repository'
+        required: false
+      plugin-portal-mirror-password:
+        required: false
+        description: 'Password for authentication with the Gradle Plugin Portal mirror'
+      plugin-portal-mirror-username:
+        description: 'Username for authentication with the Gradle Plugin Portal mirror'
         required: false
       token:
         description: 'Token to use for authentication with GitHub'
@@ -63,6 +75,19 @@ jobs:
         run: |
           mkdir -p $HOME/.gradle
           echo 'org.gradle.daemon=false' >> $HOME/.gradle/gradle.properties
+      - name: BlackHole Maven Central
+        if: ${{ vars.COMMERCIAL }}
+        uses: spring-io/maven-central-mirror-action/.github/actions/blackhole-maven-central@49515bbafbcf7a8737aac47f7c9afa53106379a6 # v0.0.1
+      - name: Set Up Maven Central mirror
+        if: ${{ vars.COMMERCIAL }}
+        uses: spring-io/maven-central-mirror-action/.github/actions/maven-central-mirror@49515bbafbcf7a8737aac47f7c9afa53106379a6 # v0.0.1
+        with:
+          password: ${{ secrets.commercial-repository-password }}
+          plugin-portal-password: ${{ secrets.plugin-portal-mirror-password }}
+          plugin-portal-username: ${{ secrets.plugin-portal-mirror-username }}
+          plugin-portal-url: ${{ vars.COMMERCIAL_GRADLE_PLUGIN_PORTAL_MIRROR_URL }}
+          username: ${{ secrets.commercial-repository-username }}
+          url: ${{ vars.COMMERCIAL_MAVEN_CENTRAL_MIRROR_URL }}
       - name: Run Release Verification Tests
         env:
           RVT_COMMERCIAL_REPOSITORY_PASSWORD: ${{ secrets.commercial-repository-password }}
