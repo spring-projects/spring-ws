@@ -1,6 +1,6 @@
 <component name="CopyrightManager">
   <copyright>
-    <option name="notice" value="Copyright 2005-present the original author or authors.&#10;&#10;This product includes software developed by the Spring project&#10;(https://spring.io/)." />
-    <option name="myName" value="default" />
+	  <option name="notice" value="Copyright and licensing information for this source code can be found in&#10;the NOTICE and LICENSE files distributed with this project." />
+	  <option name="myName" value="default" />
   </copyright>
 </component>
