@@ -1,8 +1,6 @@
 /*
- * Copyright 2005-present the original author or authors.
- *
- * This product includes software developed by the Spring project
- * (https://spring.io/).
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.ws.soap.security.x509.cache;
