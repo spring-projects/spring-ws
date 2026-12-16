@@ -3,7 +3,12 @@ pluginManagement {
 }
 
 plugins {
+	id "io.spring.conventions.settings" version "0.0.1"
 	id "io.spring.develocity.conventions" version "0.0.27"
+}
+
+spring {
+	projectIdentifier = "spring-ws"
 }
 
 rootProject.name = "spring-ws"

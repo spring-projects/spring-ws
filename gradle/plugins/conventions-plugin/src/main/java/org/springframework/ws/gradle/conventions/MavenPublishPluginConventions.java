@@ -81,67 +81,7 @@ class MavenPublishPluginConventions {
 	}
 
 	void configure(Project project, MavenPublication mavenPublication) {
-		configurePom(project, mavenPublication);
 		project.getTasks().withType(GenerateModuleMetadata.class, (generate) -> generate.setEnabled(false));
-	}
-
-	void configurePom(Project project, MavenPublication mavenPublication) {
-		BuildType buildType = BuildSettings.get(project).buildType();
-		mavenPublication.pom((pom) -> {
-			pom.getUrl().set("https://spring.io/projects/spring-ws");
-			pom.getName().set(project.provider(project::getName));
-			pom.getDescription().set(project.provider(project::getDescription));
-			pom.licenses((licenses) -> customizeLicences(licenses, buildType));
-			pom.organization(this::customizeOrganization);
-			pom.developers(this::customizeDevelopers);
-			pom.issueManagement((issueManagement) -> customizeIssueManagement(issueManagement, buildType));
-			pom.scm((scm) -> customizeScm(scm, buildType));
-		});
-	}
-
-	private void customizeLicences(MavenPomLicenseSpec licences, BuildType buildType) {
-		licences.license((licence) -> {
-			if (buildType == BuildType.OPEN_SOURCE) {
-				licence.getName().set("Apache License, Version 2.0");
-				licence.getUrl().set("https://www.apache.org/licenses/LICENSE-2.0");
-			}
-			else {
-				licence.getName().set("Broadcom Foundation License");
-			}
-		});
-	}
-
-	private void customizeOrganization(MavenPomOrganization organization) {
-		organization.getName().set("Broadcom Inc.");
-		organization.getUrl().set("https://www.spring.io");
-	}
-
-	private void customizeDevelopers(MavenPomDeveloperSpec developers) {
-		developers.developer((developer) -> {
-			developer.getName().set("Spring");
-			developer.getEmail().set("ask@spring.io");
-			developer.getOrganization().set("Broadcom Inc.");
-			developer.getOrganizationUrl().set("https://www.spring.io");
-		});
-	}
-
-	private void customizeIssueManagement(MavenPomIssueManagement issueManagement, BuildType buildType) {
-		if (buildType != BuildType.OPEN_SOURCE) {
-			logger.debug("Skipping Maven POM SCM for non open source build type");
-			return;
-		}
-		issueManagement.getSystem().set("GitHub");
-		issueManagement.getUrl().set("https://github.com/spring-projects/spring-ws/issues");
-	}
-
-	private void customizeScm(MavenPomScm scm, BuildType buildType) {
-		if (buildType != BuildType.OPEN_SOURCE) {
-			logger.debug("Skipping Maven POM SCM for non open source build type");
-			return;
-		}
-		scm.getConnection().set("scm:git:git://github.com/spring-projects/spring-ws.git");
-		scm.getDeveloperConnection().set("scm:git:ssh://git@github.com:spring-projects/spring-ws.git");
-		scm.getUrl().set("https://github.com/spring-projects/spring-ws");
 	}
 
 }
