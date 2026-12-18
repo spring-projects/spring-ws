@@ -43,7 +43,6 @@ class JavaPluginConventions {
 		configureDependencyManagement(project);
 		configureVersionUpgradePolicy(project);
 		configureJarManifest(project);
-		configureLicenseFiles(project);
 		configureToolchain(project);
 		configureJavadocClasspath(project, java);
 		configureJUnitPlatform(project);
@@ -104,13 +103,6 @@ class JavaPluginConventions {
 			attributes.put("Implementation-Version", project.getVersion());
 			manifest.attributes(attributes);
 		}));
-	}
-
-	private void configureLicenseFiles(Project project) {
-		project.getTasks()
-			.withType(Jar.class)
-			.configureEach((jar) -> jar
-				.metaInf((metaInf) -> metaInf.from(project.getRootProject().files("LICENSE", "NOTICE"))));
 	}
 
 	private void configureToolchain(Project project) {

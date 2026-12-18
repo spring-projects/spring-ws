@@ -5,6 +5,8 @@
 
 package org.springframework.ws.gradle.conventions;
 
+import io.spring.gradle.conventions.legal.LegalConventionsPlugin;
+import io.spring.gradle.conventions.pom.PomConventionsPlugin;
 import io.spring.gradle.nullability.NullabilityPlugin;
 import org.gradle.api.Plugin;
 import org.gradle.api.Project;
@@ -31,9 +33,11 @@ public class ConventionsPlugin implements Plugin<Project> {
 			project.getPlugins().apply(NullabilityPlugin.class);
 			new JavaPluginConventions().apply(project);
 		});
-		project.getPlugins()
-			.withType(MavenPublishPlugin.class)
-			.all((plugin) -> new MavenPublishPluginConventions().apply(project));
+		project.getPlugins().withType(MavenPublishPlugin.class).all((plugin) -> {
+			project.getPlugins().apply(LegalConventionsPlugin.class);
+			project.getPlugins().apply(PomConventionsPlugin.class);
+			new MavenPublishPluginConventions().apply(project);
+		});
 	}
 
 }
