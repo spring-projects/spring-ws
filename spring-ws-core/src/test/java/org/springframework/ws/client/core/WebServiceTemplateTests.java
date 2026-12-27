@@ -7,11 +7,19 @@ package org.springframework.ws.client.core;
 
 import java.io.IOException;
 import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
 
 import javax.xml.transform.Result;
 import javax.xml.transform.Source;
 import javax.xml.transform.TransformerException;
 
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.core.LogEvent;
+import org.apache.logging.log4j.core.Logger;
+import org.apache.logging.log4j.core.appender.AbstractAppender;
+import org.apache.logging.log4j.core.config.Property;
 import org.assertj.core.api.AbstractObjectAssert;
 import org.assertj.core.api.AbstractThrowableAssert;
 import org.assertj.core.api.AssertProvider;
@@ -488,6 +496,43 @@ class WebServiceTemplateTests {
 		assertThat(result).isEqualTo(extracted);
 		assertThat(clientInterceptor1).hasHandledExchange().hasNoCompletionException();
 		assertThat(clientInterceptor2).hasHandledExchange().hasNoCompletionException();
+	}
+
+	@Test
+	void afterCompletionFailureIsLoggedWithInterceptorException() throws Exception {
+		IllegalStateException testException = new IllegalStateException("test");
+		NoOpClientInterceptor clientInterceptor = new NoOpClientInterceptor() {
+			@Override
+			public void afterCompletion(MessageContext messageContext, Exception ex) throws WebServiceClientException {
+				super.afterCompletion(messageContext, ex);
+				throw testException;
+			}
+		};
+		this.template.setInterceptors(new ClientInterceptor[] { clientInterceptor });
+		when(this.connectionMock.receive(this.messageFactory)).thenReturn(new MockWebServiceMessage("<response/>"));
+
+		List<LogEvent> events = new ArrayList<>();
+		AbstractAppender appender = new AbstractAppender("test", null, null, true, Property.EMPTY_ARRAY) {
+			@Override
+			public void append(LogEvent event) {
+				events.add(event.toImmutable());
+			}
+		};
+		appender.start();
+		Logger logger = (Logger) LogManager.getLogger(WebServiceTemplate.class);
+		logger.addAppender(appender);
+		try {
+			this.template.sendAndReceive(mock(WebServiceMessageCallback.class), createSimpleExtractor(new Object()));
+		}
+		finally {
+			logger.removeAppender(appender);
+			appender.stop();
+		}
+
+		assertThat(events).singleElement().satisfies((event) -> {
+			assertThat(event.getLevel()).isEqualTo(Level.ERROR);
+			assertThat(event.getThrown()).isSameAs(testException);
+		});
 	}
 
 	@Test

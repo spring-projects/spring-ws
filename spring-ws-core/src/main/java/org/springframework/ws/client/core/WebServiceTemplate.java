@@ -831,7 +831,7 @@ public class WebServiceTemplate extends WebServiceAccessor implements WebService
 					this.interceptors[i].afterCompletion(messageContext, ex);
 				}
 				catch (Exception interceptorEx) {
-					logger.error("ClientInterceptor.afterCompletion threw exception", ex);
+					logger.error("ClientInterceptor.afterCompletion threw exception", interceptorEx);
 				}
 			}
 		}
